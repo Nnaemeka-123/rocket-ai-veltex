@@ -3,946 +3,594 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Rocket AI</title>
+  <title>Rocket AI • Powered by VELTEX</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;550;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;550;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: dark;
-      --surface-base: #131211;
-      --surface-l1: hsl(30 5% 9%);
-      --surface-l1-hover: #23211f;
-      --surface-l2: #201f1d;
-      --surface-l2-active: #2b2927;
-      --surface-elevated: #23211f;
-      --surface-composer: #201f1d;
-      --fg-primary: #ffffff;
-      --fg-secondary: hsl(0 0% 62%);
-      --fg-tertiary: #858585;
-      --fg-accent: #299fff;
-      --fg-accent-hover: #47acff;
-      --border-l1: hsl(0 0% 100% / 6%);
-      --border-l2: hsl(0 0% 100% / 10%);
-      --accent-blue: #299fff;
+      --bg: #0b0b0c;
+      --surface: #141413;
+      --surface-2: #1c1b1a;
+      --surface-3: #252422;
+      --border: rgba(255,255,255,0.07);
+      --border-gold: rgba(245,197,66,0.28);
+      --text: #f5f5f4;
+      --text-2: #a8a29e;
+      --text-3: #78716c;
       --gold: #f5c542;
-      --radius-composer: 24px;
-      --sidebar-width: 256px;
-      --font: "Inter", ui-sans-serif, system-ui, sans-serif;
+      --gold-soft: rgba(245,197,66,0.15);
+      --accent: #3b9eff;
+      --font: "Inter", system-ui, -apple-system, sans-serif;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: var(--font);
-      background: var(--surface-base);
-      color: var(--fg-primary);
+      background: var(--bg);
+      color: var(--text);
       height: 100vh;
       overflow: hidden;
       font-size: 15px;
-      line-height: 24px;
-      font-weight: 400;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
-
-    /* ========== SPLASH SCREEN ========== */
     .splash {
-      position: fixed;
-      inset: 0;
-      background: #0a0a0a;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse at center, #151514 0%, #0a0a0a 70%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 100;
       transition: opacity 0.8s ease, visibility 0.8s;
     }
-    .splash.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .splash-logo {
-      width: 160px;
-      height: 160px;
+    .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-ring {
+      width: 150px; height: 150px;
       border-radius: 50%;
-      object-fit: cover;
-      box-shadow: 0 0 60px rgba(245, 197, 66, 0.35), 0 0 120px rgba(245, 197, 66, 0.15);
-      animation: pulse 2.5s ease-in-out infinite;
+      background: radial-gradient(circle at 35% 30%, #2a2927, #121211);
+      border: 2px solid var(--border-gold);
+      box-shadow: 0 0 50px rgba(245,197,66,0.25), 0 0 100px rgba(245,197,66,0.08);
+      display: flex; align-items: center; justify-content: center;
+      animation: float 3s ease-in-out infinite;
     }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(245, 197, 66, 0.35), 0 0 120px rgba(245, 197, 66, 0.15); }
-      50% { transform: scale(1.04); box-shadow: 0 0 80px rgba(245, 197, 66, 0.5), 0 0 160px rgba(245, 197, 66, 0.25); }
+    .splash-ring::before {
+      content: "R";
+      font-size: 68px; font-weight: 700;
+      background: linear-gradient(145deg, #ffffff 20%, #f5c542 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -3px;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
     }
     .splash-title {
       margin-top: 28px;
-      font-size: 32px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      background: linear-gradient(90deg, #fff 0%, #f5c542 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .splash-powered {
-      margin-top: 18px;
-      font-size: 14px;
-      color: var(--fg-tertiary);
+      font-size: 28px; font-weight: 650;
       letter-spacing: 0.12em;
-      text-transform: uppercase;
+      background: linear-gradient(90deg, #fff 30%, #f5c542);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .splash-powered span {
-      color: var(--gold);
-      font-weight: 500;
+    .splash-sub {
+      margin-top: 10px;
+      font-size: 12px; color: var(--text-3);
+      letter-spacing: 0.22em; text-transform: uppercase;
     }
-
-    /* ========== APP ========== */
+    .splash-sub span { color: var(--gold); }
     .app {
-      display: flex;
-      height: 100vh;
-      width: 100%;
-      opacity: 0;
-      transition: opacity 0.6s ease 0.3s;
+      display: flex; height: 100vh;
+      opacity: 0; transition: opacity 0.6s ease 0.15s;
     }
     .app.show { opacity: 1; }
-
-    /* Sidebar */
     .sidebar {
-      width: var(--sidebar-width);
-      background: var(--surface-l1);
-      display: flex;
-      flex-direction: column;
+      width: 250px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
       flex-shrink: 0;
-      border-right: 0.5px solid var(--border-l1);
     }
-    .sidebar-header {
-      padding: 16px 12px 8px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .side-header { padding: 18px 14px 10px; }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      padding: 6px 8px; border-radius: 10px; cursor: pointer;
     }
-    .logo-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 4px 8px;
-      border-radius: 8px;
-      cursor: pointer;
+    .brand:hover { background: var(--surface-2); }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(145deg, #1f1e1c, #2c2b28);
+      border: 1.5px solid var(--border-gold);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 16px; color: var(--gold);
     }
-    .logo-wrap:hover { background: var(--surface-l1-hover); }
-    .logo-img {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-    .logo-text {
-      font-size: 16px;
-      font-weight: 550;
-      letter-spacing: -0.01em;
-    }
-    .logo-text span { color: var(--gold); }
-
-    .new-chat-btn {
-      margin: 8px 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 9999px;
+    .brand-name { font-size: 15px; font-weight: 600; }
+    .brand-name span { color: var(--gold); }
+    .new-btn {
+      margin: 6px 12px 12px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px; border-radius: 999px;
       background: transparent;
-      border: 1px solid var(--border-l2);
-      color: var(--fg-primary);
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s;
+      border: 1px solid var(--border);
+      color: var(--text); font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s;
     }
-    .new-chat-btn:hover { background: var(--surface-l1-hover); }
-    .new-chat-btn svg { width: 18px; height: 18px; }
-
-    .nav-section {
-      padding: 8px 12px;
-      flex: 1;
-      overflow-y: auto;
-    }
+    .new-btn:hover { background: var(--surface-2); border-color: var(--border-gold); }
+    .nav { padding: 4px 10px; flex: 1; overflow-y: auto; }
     .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      color: var(--fg-secondary);
-      font-size: 14px;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-      margin-bottom: 2px;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 9px;
+      color: var(--text-2); font-size: 14px;
+      cursor: pointer; margin-bottom: 2px;
+      transition: all 0.12s;
     }
-    .nav-item:hover {
-      background: var(--surface-l1-hover);
-      color: var(--fg-primary);
+    .nav-item:hover, .nav-item.active {
+      background: var(--surface-2); color: var(--text);
     }
-    .nav-item.active {
-      background: var(--surface-l2);
-      color: var(--fg-primary);
-    }
-    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .nav-item.active { border: 1px solid var(--border); }
     .nav-label {
-      font-size: 12px;
-      color: var(--fg-tertiary);
-      padding: 12px 12px 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      font-weight: 500;
+      font-size: 11px; color: var(--text-3);
+      padding: 16px 12px 6px; text-transform: uppercase; letter-spacing: 0.06em;
     }
-
-    .sidebar-footer {
-      padding: 12px;
-      border-top: 0.5px solid var(--border-l1);
+    .side-foot {
+      padding: 12px; border-top: 1px solid var(--border);
     }
-    .user-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px;
-      border-radius: 8px;
-      cursor: pointer;
+    .user {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px; border-radius: 10px; cursor: pointer;
     }
-    .user-row:hover { background: var(--surface-l1-hover); }
-    .avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #f5c542, #e67e22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 600;
-      font-size: 13px;
-      color: #111;
+    .user:hover { background: var(--surface-2); }
+    .user-av {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #f5c542, #d97706);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: #111;
     }
-    .user-info { flex: 1; min-width: 0; }
-    .user-name {
-      font-size: 14px;
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .user-name { font-size: 14px; font-weight: 550; }
+    .user-plan { font-size: 12px; color: var(--text-3); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+    .topbar {
+      height: 54px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; border-bottom: 1px solid var(--border);
     }
-    .user-plan { font-size: 12px; color: var(--fg-tertiary); }
-
-    /* Main */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      min-width: 0;
+    .model-pill {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      background: var(--surface-2); font-size: 13px; font-weight: 500;
+      border: 1px solid var(--border); cursor: pointer;
     }
-    .top-bar {
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-      border-bottom: 0.5px solid var(--border-l1);
-      background: var(--surface-base);
-    }
-    .model-selector {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 9999px;
-      background: var(--surface-l2);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      border: none;
-      color: var(--fg-primary);
-    }
-    .model-selector:hover { background: var(--surface-l2-active); }
-    .top-actions { display: flex; align-items: center; gap: 4px; }
+    .top-icons { display: flex; gap: 4px; }
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--fg-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      width: 36px; height: 36px; border-radius: 9px; border: none;
+      background: transparent; color: var(--text-2);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      font-size: 16px;
     }
-    .icon-btn:hover {
-      background: var(--surface-l1-hover);
-      color: var(--fg-primary);
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+    .chat {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column;
+      align-items: center; padding: 28px 16px 170px;
     }
-
-    /* Chat area */
-    .chat-area {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 24px 16px 160px;
+    .empty {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      max-width: 620px; width: 100%; text-align: center; gap: 16px;
     }
-    .empty-state {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      max-width: 680px;
-      width: 100%;
-      text-align: center;
-      gap: 20px;
+    .empty-mark {
+      width: 78px; height: 78px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #2a2927, #141413);
+      border: 2px solid var(--border-gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px; font-weight: 700; color: var(--gold);
+      box-shadow: 0 0 40px rgba(245,197,66,0.18);
     }
-    .empty-logo {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      object-fit: cover;
-      box-shadow: 0 0 40px rgba(245, 197, 66, 0.3);
+    .empty h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+    .empty p { font-size: 15px; color: var(--text-2); max-width: 380px; }
+    .cards {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      width: 100%; max-width: 440px; margin-top: 10px;
     }
-    .empty-title {
-      font-size: 26px;
-      font-weight: 550;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
+    .card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 15px; text-align: left; cursor: pointer;
+      transition: all 0.15s;
     }
-    .empty-sub {
-      font-size: 15px;
-      color: var(--fg-secondary);
-      max-width: 400px;
+    .card:hover { border-color: var(--border-gold); background: var(--surface-3); }
+    .card-ico { font-size: 20px; margin-bottom: 7px; }
+    .card-title { font-size: 14px; font-weight: 550; }
+    .card-desc { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+    .msgs { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 24px; }
+    .msg { display: flex; gap: 12px; }
+    .msg.user { justify-content: flex-end; }
+    .msg.user .bubble {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 18px 18px 4px 18px; padding: 12px 16px; max-width: 520px;
     }
-    .suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-      margin-top: 8px;
+    .msg.bot .av {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(145deg, #1f1e1c, #2c2b28);
+      border: 1.5px solid var(--border-gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: var(--gold); flex-shrink: 0;
     }
-    .suggestion-chip {
-      padding: 10px 16px;
-      border-radius: 9999px;
-      background: var(--surface-l2);
-      border: 0.5px solid var(--border-l1);
-      color: var(--fg-primary);
-      font-size: 14px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .suggestion-chip:hover { background: var(--surface-l2-active); }
-
-    /* Quick action cards */
-    .quick-actions {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      width: 100%;
-      max-width: 480px;
-      margin-top: 12px;
-    }
-    .quick-card {
-      background: var(--surface-l2);
-      border: 0.5px solid var(--border-l1);
-      border-radius: 16px;
-      padding: 16px;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .quick-card:hover {
-      background: var(--surface-l2-active);
-      border-color: rgba(245, 197, 66, 0.3);
-    }
-    .quick-card-icon {
-      font-size: 22px;
-      margin-bottom: 8px;
-    }
-    .quick-card-title {
-      font-size: 14px;
-      font-weight: 550;
-      margin-bottom: 4px;
-    }
-    .quick-card-desc {
-      font-size: 12px;
-      color: var(--fg-tertiary);
-    }
-
-    /* Messages */
-    .messages {
-      width: 100%;
-      max-width: 800px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-    .message {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-    }
-    .message.user { justify-content: flex-end; }
-    .message.user .bubble {
-      background: var(--surface-l2);
-      border-radius: 18px;
-      padding: 12px 16px;
-      max-width: 584px;
-    }
-    .message.assistant .avatar-small {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .message.assistant .avatar-small img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .message.assistant .content {
-      flex: 1;
-      min-width: 0;
-    }
-    .message.assistant .content p { margin-bottom: 12px; }
-    .message.assistant .content p:last-child { margin-bottom: 0; }
-
-    /* Generation result cards */
-    .gen-card {
-      background: var(--surface-l2);
-      border: 0.5px solid var(--border-l1);
-      border-radius: 16px;
-      overflow: hidden;
-      margin-top: 12px;
-      max-width: 420px;
-    }
-    .gen-card img, .gen-card video {
-      width: 100%;
-      display: block;
-      max-height: 320px;
-      object-fit: cover;
-    }
-    .gen-card-body {
+    .msg.bot .body { flex: 1; min-width: 0; }
+    .msg.bot .body p { margin-bottom: 10px; }
+    .msg.bot .body p:last-child { margin-bottom: 0; }
+    .think {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 12px 14px;
+      margin-bottom: 14px;
       font-size: 13px;
-      color: var(--fg-secondary);
     }
-    .gen-loading {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 20px;
-      color: var(--fg-secondary);
-      font-size: 14px;
+    .think-head {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 6px; font-weight: 500; color: var(--text);
     }
-    .spinner {
-      width: 18px;
-      height: 18px;
-      border: 2px solid var(--border-l2);
-      border-top-color: var(--gold);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+    .think-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--gold);
+      animation: pulse-dot 1.3s ease-in-out infinite;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Composer */
-    .composer-wrap {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 12px 16px 20px;
-      background: linear-gradient(to top, var(--surface-base) 70%, transparent);
-      display: flex;
-      justify-content: center;
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .think-body { color: var(--text-2); line-height: 1.5; }
+    .gen {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; margin-top: 12px; max-width: 380px;
+    }
+    .gen-vis {
+      height: 170px;
+      background: linear-gradient(145deg, #1a1918, #252422);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px; color: var(--gold);
+    }
+    .gen-info { padding: 13px 15px; font-size: 13px; color: var(--text-2); }
+    .composer-area {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 14px 16px 22px;
+      background: linear-gradient(to top, var(--bg) 60%, transparent);
+      display: flex; justify-content: center;
     }
     .composer {
-      width: 100%;
-      max-width: 800px;
-      background: var(--surface-composer);
-      border: 0.5px solid var(--border-l2);
-      border-radius: var(--radius-composer);
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+      width: 100%; max-width: 760px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
     }
-    .composer-input-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-    }
-    .composer textarea {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--fg-primary);
-      font-family: inherit;
-      font-size: 15px;
-      line-height: 24px;
-      resize: none;
-      max-height: 160px;
-      min-height: 24px;
+    .composer:focus-within { border-color: var(--border-gold); }
+    .row { display: flex; align-items: flex-end; gap: 10px; }
+    textarea {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-family: inherit; font-size: 15px;
+      line-height: 1.5; resize: none; max-height: 130px; min-height: 24px;
       padding: 4px 0;
     }
-    .composer textarea::placeholder { color: var(--fg-tertiary); }
-    .composer-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    textarea::placeholder { color: var(--text-3); }
+    .send {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: var(--gold); color: #111;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: transform 0.15s;
     }
-    .left-actions, .right-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+    .send:disabled { opacity: 0.35; cursor: not-allowed; }
+    .send:not(:disabled):hover { transform: scale(1.06); }
+    .tools {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 8px;
     }
-    .tool-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--fg-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+    .modes { display: flex; gap: 5px; flex-wrap: wrap; }
+    .mode {
+      padding: 4px 11px; border-radius: 999px; font-size: 12px;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-2); cursor: pointer; transition: all 0.12s;
     }
-    .tool-btn:hover {
-      background: var(--surface-l1-hover);
-      color: var(--fg-primary);
+    .mode.active {
+      background: rgba(59,158,255,0.12);
+      border-color: rgba(59,158,255,0.35);
+      color: var(--accent);
     }
-    .send-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: none;
-      background: var(--fg-primary);
-      color: #111;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: opacity 0.15s, transform 0.15s;
-    }
-    .send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-    .send-btn:not(:disabled):hover { transform: scale(1.05); }
-
-    .mode-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .mode-chip {
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 12px;
-      background: transparent;
-      border: 0.5px solid var(--border-l1);
-      color: var(--fg-secondary);
-      cursor: pointer;
-    }
-    .mode-chip.active {
-      background: rgba(41, 159, 255, 0.15);
-      border-color: rgba(41, 159, 255, 0.4);
-      color: var(--fg-accent);
-    }
-    .mode-chip.gold.active {
-      background: rgba(245, 197, 66, 0.15);
-      border-color: rgba(245, 197, 66, 0.45);
+    .mode.gold.active {
+      background: var(--gold-soft);
+      border-color: var(--border-gold);
       color: var(--gold);
     }
-
-    /* Mobile bottom nav */
-    .mobile-nav {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 56px;
-      background: var(--surface-l1);
-      border-top: 0.5px solid var(--border-l1);
-      z-index: 50;
-      justify-content: space-around;
-      align-items: center;
-      padding-bottom: env(safe-area-inset-bottom);
+    .tool {
+      width: 32px; height: 32px; border-radius: 8px; border: none;
+      background: transparent; color: var(--text-2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 15px;
     }
-    .mobile-nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      color: var(--fg-tertiary);
-      font-size: 10px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 6px 12px;
+    .tool:hover { background: var(--surface-2); color: var(--text); }
+    .mob-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      height: 58px; background: var(--surface);
+      border-top: 1px solid var(--border);
+      justify-content: space-around; align-items: center;
+      padding-bottom: env(safe-area-inset-bottom); z-index: 30;
     }
-    .mobile-nav-item.active { color: var(--gold); }
-    .mobile-nav-item svg { width: 22px; height: 22px; }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: hsl(0 0% 100% / 16%); border-radius: 4px; }
-
-    /* Mobile */
+    .mob-item {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--text-3); font-size: 10px; background: none; border: none;
+      cursor: pointer; padding: 6px 12px;
+    }
+    .mob-item.active { color: var(--gold); }
+    .mob-item svg { width: 22px; height: 22px; }
     @media (max-width: 768px) {
       .sidebar { display: none; }
-      .composer-wrap { padding: 10px 12px 70px; }
-      .empty-title { font-size: 22px; }
-      .empty-logo { width: 72px; height: 72px; }
-      .quick-actions { grid-template-columns: 1fr 1fr; gap: 10px; }
-      .mobile-nav { display: flex; }
-      .splash-logo { width: 130px; height: 130px; }
-      .splash-title { font-size: 26px; }
+      .composer-area { padding: 10px 12px 70px; }
+      .empty h1 { font-size: 22px; }
+      .mob-nav { display: flex; }
+      .splash-ring { width: 120px; height: 120px; }
+      .splash-ring::before { font-size: 54px; }
+      .splash-title { font-size: 24px; }
     }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 10px; }
   </style>
 </head>
 <body>
-  <!-- SPLASH -->
   <div class="splash" id="splash">
-    <img src="1000744863.png" alt="Rocket AI" class="splash-logo">
+    <div class="splash-ring"></div>
     <div class="splash-title">ROCKET AI</div>
-    <div class="splash-powered">Powered by <span>VELTEX</span></div>
+    <div class="splash-sub">Powered by <span>VELTEX</span></div>
   </div>
-
   <div class="app" id="app">
-    <!-- Sidebar -->
     <aside class="sidebar">
-      <div class="sidebar-header">
-        <div class="logo-wrap">
-          <img src="1000744863.png" alt="Rocket AI" class="logo-img">
-          <div class="logo-text">ROCKET <span>AI</span></div>
+      <div class="side-header">
+        <div class="brand">
+          <div class="brand-mark">R</div>
+          <div class="brand-name">ROCKET <span>AI</span></div>
         </div>
       </div>
-
-      <button class="new-chat-btn" id="newChatBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      <button class="new-btn" id="newChat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
         New chat
       </button>
-
-      <div class="nav-section">
-        <div class="nav-item active" data-view="home">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          Home
-        </div>
-        <div class="nav-item" data-view="chats">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-          Chats
-        </div>
-        <div class="nav-item" data-view="images">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          Images
-        </div>
-        <div class="nav-item" data-view="videos">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-          Videos
-        </div>
-        <div class="nav-item" data-view="apps">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-          Apps
-        </div>
-
+      <div class="nav">
+        <div class="nav-item active">Home</div>
+        <div class="nav-item">Chats</div>
+        <div class="nav-item">Images</div>
+        <div class="nav-item">Videos</div>
+        <div class="nav-item">Apps</div>
         <div class="nav-label">Library</div>
-        <div class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-          Files
-        </div>
+        <div class="nav-item">Files</div>
       </div>
-
-      <div class="sidebar-footer">
-        <div class="user-row">
-          <div class="avatar">CN</div>
-          <div class="user-info">
+      <div class="side-foot">
+        <div class="user">
+          <div class="user-av">CN</div>
+          <div>
             <div class="user-name">CN-VELTEX</div>
             <div class="user-plan">Premium User</div>
           </div>
         </div>
       </div>
     </aside>
-
-    <!-- Main -->
     <main class="main">
-      <div class="top-bar">
-        <button class="model-selector">
-          Rocket AI
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <div class="top-actions">
-          <button class="icon-btn" title="Private">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-          </button>
-          <button class="icon-btn" title="Settings">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          </button>
+      <div class="topbar">
+        <div class="model-pill">Rocket AI ▾</div>
+        <div class="top-icons">
+          <button class="icon-btn">🔒</button>
+          <button class="icon-btn">⚙️</button>
         </div>
       </div>
-
-      <div class="chat-area" id="chatArea">
-        <div class="empty-state" id="emptyState">
-          <img src="1000744863.png" alt="Rocket AI" class="empty-logo">
+      <div class="chat" id="chat">
+        <div class="empty" id="empty">
+          <div class="empty-mark">R</div>
           <div>
-            <div class="empty-title">What's on the agenda today?</div>
-            <div class="empty-sub">Chat, generate images & videos, search the web, build apps — just like Grok.</div>
+            <h1>What's on the agenda today?</h1>
+            <p>Chat, generate images & short movies, search the web — built to feel like Grok.</p>
           </div>
-
-          <div class="quick-actions">
-            <div class="quick-card" data-mode="image">
-              <div class="quick-card-icon">🖼️</div>
-              <div class="quick-card-title">Create Image</div>
-              <div class="quick-card-desc">Generate stunning visuals</div>
+          <div class="cards">
+            <div class="card" data-m="image">
+              <div class="card-ico">🖼️</div>
+              <div class="card-title">Create Image</div>
+              <div class="card-desc">Generate stunning visuals</div>
             </div>
-            <div class="quick-card" data-mode="video">
-              <div class="quick-card-icon">🎬</div>
-              <div class="quick-card-title">Create Video</div>
-              <div class="quick-card-desc">Generate short movies</div>
+            <div class="card" data-m="video">
+              <div class="card-ico">🎬</div>
+              <div class="card-title">Create Video</div>
+              <div class="card-desc">Short movies & clips</div>
             </div>
-            <div class="quick-card" data-mode="chat">
-              <div class="quick-card-icon">💬</div>
-              <div class="quick-card-title">Chat with AI</div>
-              <div class="quick-card-desc">Ask anything</div>
+            <div class="card" data-m="chat">
+              <div class="card-ico">💬</div>
+              <div class="card-title">Chat with AI</div>
+              <div class="card-desc">Ask me anything</div>
             </div>
-            <div class="quick-card" data-mode="search">
-              <div class="quick-card-icon">🔍</div>
-              <div class="quick-card-title">Web Search</div>
-              <div class="quick-card-desc">Real-time answers</div>
+            <div class="card" data-m="search">
+              <div class="card-ico">🔍</div>
+              <div class="card-title">Web Search</div>
+              <div class="card-desc">Real-time answers</div>
             </div>
           </div>
         </div>
-        <div class="messages" id="messages" style="display: none;"></div>
+        <div class="msgs" id="msgs" style="display:none"></div>
       </div>
-
-      <div class="composer-wrap">
+      <div class="composer-area">
         <div class="composer">
-          <div class="composer-input-row">
-            <textarea id="promptInput" rows="1" placeholder="Ask, create images, videos, or build anything..."></textarea>
-            <button class="send-btn" id="sendBtn" disabled>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <div class="row">
+            <textarea id="input" rows="1" placeholder="Ask, create images, videos, or build anything…"></textarea>
+            <button class="send" id="send" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </button>
           </div>
-          <div class="composer-actions">
-            <div class="left-actions">
-              <button class="tool-btn" title="Attach">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
-              </button>
-              <div class="mode-chips">
-                <button class="mode-chip active" data-mode="fast">Fast</button>
-                <button class="mode-chip" data-mode="think">Think</button>
-                <button class="mode-chip gold" data-mode="image">Image</button>
-                <button class="mode-chip gold" data-mode="video">Video</button>
+          <div class="tools">
+            <div style="display:flex;align-items:center;gap:4px">
+              <button class="tool">📎</button>
+              <div class="modes">
+                <button class="mode active" data-m="fast">Fast</button>
+                <button class="mode" data-m="think">Think</button>
+                <button class="mode gold" data-m="image">Image</button>
+                <button class="mode gold" data-m="video">Video</button>
               </div>
             </div>
-            <div class="right-actions">
-              <button class="tool-btn" title="Voice">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
-              </button>
-            </div>
+            <button class="tool">🎤</button>
           </div>
         </div>
       </div>
     </main>
   </div>
-
-  <!-- Mobile bottom nav -->
-  <nav class="mobile-nav">
-    <button class="mobile-nav-item active">
+  <nav class="mob-nav">
+    <button class="mob-item active">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
       Home
     </button>
-    <button class="mobile-nav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+    <button class="mob-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
       Images
     </button>
-    <button class="mobile-nav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+    <button class="mob-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
       Videos
     </button>
-    <button class="mobile-nav-item">
+    <button class="mob-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
       Chats
     </button>
   </nav>
-
   <script>
-    // Splash → App transition
     setTimeout(() => {
       document.getElementById('splash').classList.add('hide');
       document.getElementById('app').classList.add('show');
-    }, 2800);
-
-    const input = document.getElementById('promptInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const emptyState = document.getElementById('emptyState');
-    const messagesEl = document.getElementById('messages');
-    const chatArea = document.getElementById('chatArea');
-    const newChatBtn = document.getElementById('newChatBtn');
-
-    let currentMode = 'fast';
-
-    // Auto-resize
+    }, 2600);
+    const input = document.getElementById('input');
+    const send = document.getElementById('send');
+    const empty = document.getElementById('empty');
+    const msgs = document.getElementById('msgs');
+    const chat = document.getElementById('chat');
+    let mode = 'fast';
     input.addEventListener('input', () => {
       input.style.height = 'auto';
-      input.style.height = Math.min(input.scrollHeight, 160) + 'px';
-      sendBtn.disabled = !input.value.trim();
+      input.style.height = Math.min(input.scrollHeight, 130) + 'px';
+      send.disabled = !input.value.trim();
     });
-
-    // Mode chips
-    document.querySelectorAll('.mode-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        currentMode = chip.dataset.mode || 'fast';
-        if (currentMode === 'image') {
-          input.placeholder = 'Describe the image you want to create...';
-        } else if (currentMode === 'video') {
-          input.placeholder = 'Describe the video / short movie you want...';
-        } else {
-          input.placeholder = 'Ask, create images, videos, or build anything...';
-        }
+    document.querySelectorAll('.mode').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.dataset.m;
+        if (mode === 'image') input.placeholder = 'Describe the image you want to create…';
+        else if (mode === 'video') input.placeholder = 'Describe the short movie / video…';
+        else input.placeholder = 'Ask, create images, videos, or build anything…';
       });
     });
-
-    // Quick action cards
-    document.querySelectorAll('.quick-card').forEach(card => {
-      card.addEventListener('click', () => {
-        const mode = card.dataset.mode;
-        if (mode === 'image' || mode === 'video') {
-          document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
-          const target = document.querySelector(`.mode-chip[data-mode="${mode}"]`);
-          if (target) {
-            target.classList.add('active');
-            currentMode = mode;
-            input.placeholder = mode === 'image' 
-              ? 'Describe the image you want to create...' 
-              : 'Describe the video / short movie you want...';
-            input.focus();
-          }
-        } else {
-          input.focus();
+    document.querySelectorAll('.card').forEach(c => {
+      c.addEventListener('click', () => {
+        const m = c.dataset.m;
+        if (m === 'image' || m === 'video') {
+          document.querySelectorAll('.mode').forEach(b => b.classList.remove('active'));
+          const t = document.querySelector(`.mode[data-m="${m}"]`);
+          if (t) { t.classList.add('active'); mode = m; }
         }
+        input.focus();
       });
     });
-
-    function escapeHtml(str) {
-      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    function esc(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
-
-    function addMessage(role, htmlContent) {
-      emptyState.style.display = 'none';
-      messagesEl.style.display = 'flex';
-
-      const msg = document.createElement('div');
-      msg.className = `message ${role}`;
-
+    function add(role, html) {
+      empty.style.display = 'none';
+      msgs.style.display = 'flex';
+      const el = document.createElement('div');
+      el.className = `msg ${role}`;
       if (role === 'user') {
-        msg.innerHTML = `<div class="bubble">${escapeHtml(htmlContent)}</div>`;
+        el.innerHTML = `<div class="bubble">${esc(html)}</div>`;
       } else {
-        msg.innerHTML = `
-          <div class="avatar-small">
-            <img src="1000744863.png" alt="Rocket">
-          </div>
-          <div class="content">${htmlContent}</div>
-        `;
+        el.innerHTML = `<div class="av">R</div><div class="body">${html}</div>`;
       }
-      messagesEl.appendChild(msg);
-      chatArea.scrollTop = chatArea.scrollHeight;
-      return msg;
+      msgs.appendChild(el);
+      chat.scrollTop = chat.scrollHeight;
+      return el;
     }
-
-    function sendMessage() {
+    function reply() {
       const text = input.value.trim();
       if (!text) return;
-
-      addMessage('user', text);
+      add('user', text);
       input.value = '';
       input.style.height = 'auto';
-      sendBtn.disabled = true;
-
-      const isImage = currentMode === 'image' || /generate.*(image|picture|photo|logo|art)|create.*(image|picture|photo|logo)|draw |make.*(image|picture)/i.test(text);
-      const isVideo = currentMode === 'video' || /generate.*(video|movie|clip|animation)|create.*(video|movie|clip)|make.*(video|movie)/i.test(text);
-
-      // Simulated generation flow (demo)
+      send.disabled = true;
+      const wantImage = mode === 'image' || /generate.*(image|picture|photo|logo|art)|create.*(image|picture|photo|logo)|draw /i.test(text);
+      const wantVideo = mode === 'video' || /generate.*(video|movie|clip)|create.*(video|movie|clip)|make.*(video|movie)/i.test(text);
+      const deep = mode === 'think' || text.length > 70;
+      const thinking = add('bot', `
+        <div class="think">
+          <div class="think-head">
+            <div class="think-dot"></div>
+            <span>Thinking…</span>
+          </div>
+          <div class="think-body">Reading your request and planning the best response…</div>
+        </div>
+      `);
       setTimeout(() => {
-        if (isImage) {
-          const loadingMsg = addMessage('assistant', `
-            <div class="gen-loading">
-              <div class="spinner"></div>
-              <span>Generating image with Rocket AI Imagine…</span>
+        let out = '';
+        if (wantImage) {
+          out = `
+            <div class="think">
+              <div class="think-head"><div class="think-dot"></div><span>Thought for 2.3s</span></div>
+              <div class="think-body">Image request detected. Preparing a clean concept card and being transparent about current limitations.</div>
             </div>
-          `);
-          setTimeout(() => {
-            loadingMsg.querySelector('.content').innerHTML = `
-              <p>Here’s your generated image concept:</p>
-              <div class="gen-card">
-                <div style="height:220px;background:linear-gradient(135deg,#1a1a1a,#2a2a2a);display:flex;align-items:center;justify-content:center;color:#f5c542;font-size:48px;">🚀</div>
-                <div class="gen-card-body">
-                  Prompt: “${escapeHtml(text)}”<br>
-                  <em style="opacity:0.7">In the full connected version this becomes a real high-quality image (Grok Imagine style). Ask me in this chat and I can generate the real one for you right now.</em>
-                </div>
+            <p>Here’s a visual concept for you:</p>
+            <div class="gen">
+              <div class="gen-vis">🖼️</div>
+              <div class="gen-info">
+                <strong>Prompt:</strong> “${esc(text)}”<br><br>
+                This frontend is a UI demo. For a <strong>real high-quality image</strong> (Grok Imagine style), just ask me here in this chat and I’ll generate it for you instantly.
               </div>
-            `;
-            chatArea.scrollTop = chatArea.scrollHeight;
-          }, 1800);
-        } else if (isVideo) {
-          const loadingMsg = addMessage('assistant', `
-            <div class="gen-loading">
-              <div class="spinner"></div>
-              <span>Generating video / short movie with Rocket AI…</span>
+            </div>`;
+        } else if (wantVideo) {
+          out = `
+            <div class="think">
+              <div class="think-head"><div class="think-dot"></div><span>Thought for 2.7s</span></div>
+              <div class="think-body">Video / short-movie request. Building a concept and explaining how real generation works.</div>
             </div>
-          `);
-          setTimeout(() => {
-            loadingMsg.querySelector('.content').innerHTML = `
-              <p>Here’s your generated video concept:</p>
-              <div class="gen-card">
-                <div style="height:200px;background:linear-gradient(135deg,#111,#222);display:flex;align-items:center;justify-content:center;color:#f5c542;font-size:42px;">🎬</div>
-                <div class="gen-card-body">
-                  Prompt: “${escapeHtml(text)}”<br>
-                  <em style="opacity:0.7">In the full version this becomes a real short video (Grok-style video generation). Tell me the exact scene here and I can generate the real video for you.</em>
-                </div>
+            <p>Here’s your short movie concept:</p>
+            <div class="gen">
+              <div class="gen-vis">🎬</div>
+              <div class="gen-info">
+                <strong>Prompt:</strong> “${esc(text)}”<br><br>
+                Real video generation needs the actual AI tools. Tell me the exact scene you want and I’ll create the real video for you right now.
               </div>
-            `;
-            chatArea.scrollTop = chatArea.scrollHeight;
-          }, 2200);
+            </div>`;
         } else {
-          const replies = [
-            `<p>Got it! I'm <strong>Rocket AI</strong> — powered by VELTEX and designed with the same clean experience as Grok.</p>
-             <p>I can chat, generate real images, create short videos/movies, search the web, and help you build things. Just switch to the <strong>Image</strong> or <strong>Video</strong> mode (or describe what you want) and go.</p>`,
-            `<p>🚀 Locked and loaded.</p>
-             <p>You asked: “${escapeHtml(text)}”</p>
-             <p>In a fully connected Rocket AI this would use advanced reasoning + real-time tools just like Grok. For actual image or video generation, use the Image / Video modes or simply ask me here in this conversation and I’ll generate the real assets for you.</p>`,
-            `<p>Understood. Rocket AI stands by.</p>
-             <p>This interface mirrors Grok’s quiet, high-quality design. When you’re ready for real image or video generation, just say the word — I can produce them right here.</p>`
+          const options = [
+            `<div class="think">
+              <div class="think-head"><div class="think-dot"></div><span>Thought for 1.6s</span></div>
+              <div class="think-body">Clear question. Answering directly while keeping the helpful + slightly sharp tone Grok is known for.</div>
+            </div>
+            <p>Got it. I’m <strong>Rocket AI</strong> — powered by VELTEX and designed to feel as close to Grok as possible.</p>
+            <p>You asked: “${esc(text)}”</p>
+            <p>I can reason step-by-step, help you create images or short videos, and stay useful. What do you want to explore next?</p>`,
+            `<div class="think">
+              <div class="think-head"><div class="think-dot"></div><span>Thought for 1.9s</span></div>
+              <div class="think-body">User is testing the system. Stay transparent and invite real generation when needed.</div>
+            </div>
+            <p>Understood. 🚀</p>
+            <p>This interface mirrors Grok’s clean thinking style. For actual image or video generation, the best results come when you ask me directly here — I have access to the real tools.</p>
+            <p>What would you like to create?</p>`
           ];
-          const reply = replies[Math.floor(Math.random() * replies.length)];
-          addMessage('assistant', reply);
+          out = options[Math.floor(Math.random() * options.length)];
         }
-      }, 500 + Math.random() * 400);
+        thinking.querySelector('.body').innerHTML = out;
+        chat.scrollTop = chat.scrollHeight;
+      }, deep ? 1700 + Math.random()*800 : 900 + Math.random()*500);
     }
-
-    sendBtn.addEventListener('click', sendMessage);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-      }
+    send.addEventListener('click', reply);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); reply(); }
     });
-
-    newChatBtn.addEventListener('click', () => {
-      messagesEl.innerHTML = '';
-      messagesEl.style.display = 'none';
-      emptyState.style.display = 'flex';
+    document.getElementById('newChat').addEventListener('click', () => {
+      msgs.innerHTML = '';
+      msgs.style.display = 'none';
+      empty.style.display = 'flex';
       input.value = '';
-      sendBtn.disabled = true;
-      currentMode = 'fast';
-      document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
-      document.querySelector('.mode-chip[data-mode="fast"]').classList.add('active');
-      input.placeholder = 'Ask, create images, videos, or build anything...';
+      send.disabled = true;
+      mode = 'fast';
+      document.querySelectorAll('.mode').forEach(b => b.classList.remove('active'));
+      document.querySelector('.mode[data-m="fast"]').classList.add('active');
+      input.placeholder = 'Ask, create images, videos, or build anything…';
     });
   </script>
 </body>
